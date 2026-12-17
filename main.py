@@ -7,6 +7,8 @@ from datetime import date, timedelta
 from decimal import Decimal, ROUND_HALF_UP
 from contextlib import contextmanager
 
+# CLOUD CHANGE: FastMCP Cloud imports this module-level server object.
+# Configure private/authenticated access in the hosting platform before use.
 mcp = FastMCP('Premium Expense Tracker')
 
 # REMOTE CHANGE 2: Configurable timezone and persistent storage.
@@ -14,7 +16,10 @@ TZ = ZoneInfo(os.environ.get('MCP_TIMEZONE', 'Asia/Kolkata'))
 def today():
     return datetime.now(TZ).date()
 BASE = Path(__file__).resolve().parent
-DATA = Path(os.environ.get('MCP_DATA_DIR', str(BASE / 'data'))).resolve()
+# Use a writable temporary directory on Linux cloud containers.
+# Keep the existing project data directory on Windows.
+DEFAULT_DATA = BASE / 'data' if os.name == 'nt' else Path('/tmp/expense_tracker')
+DATA = Path(os.environ.get('MCP_DATA_DIR', str(DEFAULT_DATA))).resolve()
 DATA.mkdir(parents=True, exist_ok=True)
 DB = DATA / 'expenses.db'
 CATEGORIES = {'food': ['zomato','swiggy','restaurant','pizza','groceries'], 'transport':['uber','ola','fuel','petrol','train'], 'shopping':['amazon','flipkart','clothes'], 'education':['course','book','college','udemy'], 'entertainment':['movie','netflix','spotify'], 'health':['medicine','hospital','doctor'], 'housing':['rent','electricity','water'], 'salary':['salary'], 'freelance':['freelance']}
